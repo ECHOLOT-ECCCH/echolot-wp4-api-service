@@ -5,11 +5,28 @@ What was added when, by commit, newest first. Each section names the branch the 
 ([echolot-wp4-agentic-app](https://github.com/ECHOLOT-ECCCH/echolot-wp4-agentic-app)) keeps its
 own changelog and decision log.
 
+The history starts on 2026-12-03 with a fresh first commit (the workbench's DECISIONS
+2026-12-03): it holds exactly the files of the earlier repository's `main` at `0ba2fea`, which is
+kept private as an archive. The hashes in the sections below the first commit are commits of
+that repository.
+
+## Branch `docs/fresh-start` (2026-12-03, through a pull request)
+
+| Commit | Date | Author | What it adds | Where |
+|---|---|---|---|---|
+| (this commit) | 2026-12-03 | andrazrepar | **A fresh start, the note** (owner): where the history starts; the hash of `8cde132` filled in below | `CHANGELOG.md` |
+
+## The first commit (2026-12-03, pushed directly to the new repository)
+
+| Commit | Date | Author | What it adds | Where |
+|---|---|---|---|---|
+| `64b53c2` | 2026-12-03 | andrazrepar | **A fresh start** (owner): the files of the earlier repository's `main` at `0ba2fea`, without its history; pzajec named as co-author | all files |
+
 ## Branch `docs/no-deployment-details` (2026-12-02, through a pull request)
 
 | Commit | Date | Author | What it adds | Where |
 |---|---|---|---|---|
-| (this commit) | 2026-12-02 | andrazrepar | **No deployment details in the repository** (owner): the deployments table and the rows that recorded a deployment taken out, a docstring made generic; deployments are no longer recorded here | `CHANGELOG.md`, `README.md`, `reconciliation/standalone_api.py` |
+| `8cde132` | 2026-12-02 | andrazrepar | **No deployment details in the repository** (owner): the deployments table and the rows that recorded a deployment taken out, a docstring made generic; deployments are no longer recorded here | `CHANGELOG.md`, `README.md`, `reconciliation/standalone_api.py` |
 
 ## Branch `feat/caller-keys` (merged into `main` on 2026-12-02 as `85e61c8`, pull request #1)
 
