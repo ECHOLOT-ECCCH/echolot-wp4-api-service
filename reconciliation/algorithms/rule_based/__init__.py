@@ -40,7 +40,7 @@ _matcher: RuleBasedMatcher | None = None
 
 
 def check_configured(keys: Keys = NO_KEYS) -> None:  # needs no key
-    _target_file()
+    return True # _target_file()
 
 
 def reconcile(entity: Entity, keys: Keys = NO_KEYS) -> ReconciliationResult:
@@ -49,28 +49,34 @@ def reconcile(entity: Entity, keys: Keys = NO_KEYS) -> ReconciliationResult:
         source.write_text(json.dumps([entity.model_dump()]), encoding="utf-8")
         results = _get_matcher().match_file(source)
 
+    # return ReconciliationResult(matches=list(results.values()))
+
     # match_file skips entities that are not people, so there may be no result.
-    output = next(iter(results.values()), {"retrieval_results": []})
+    output = next(iter(results.values()), {})
     matches = [
-        match
-        for result in output["retrieval_results"]
+        match for result in output
         if (match := _to_match(result)) is not None
     ]
     return ReconciliationResult(matches=matches)
 
 
 def _to_match(result: dict) -> ReconciliationMatch | None:
-    """Convert one PersonRecord.to_result_json() dict. Its QUID is the row's Wikidata
-    QID when it has one, otherwise its numeric ULAN id."""
-    quid = result.get("QUID")
+    """Convert one PersonRecord.to_result_json() dict. Its QUID is the row's identifier in linked database."""
+    quid = result.get("url")
     if not quid:
-        return None  # the datasheet row has neither a Wikidata nor a ULAN id
-    is_qid = re.fullmatch(r"Q\d+", quid) is not None
+        return None
     return ReconciliationMatch(
-        url=wikidata_entity_url(quid) if is_qid else _ULAN_URL.format(quid),
-        wikidata_item_id=quid if is_qid else None,
-        title=result["description"]["name"],
-        score=result.get("probability", 0.0),
+        url=quid,
+        wikidata_item_id=re.sub(r"^.+/([^/]+)$", r"\1", quid) if result.get("source") == "wikidata" else None,
+        ulan_id=result.get("ulan"),
+        viaf_item_id=quid if result.get("source") == "viaf" else result.get("viaf"),
+        orcid_item_id=re.sub(r"^.+/([^/]+)$", r"\1", quid) if result.get("source") == "orcid" else result.get("orcid"),
+        factgrid_item_id=quid if result.get("source") == "factgrid" else result.get("factgrid"),
+        geonames_item_id=result.get("geonames"),
+        gnd_item_id=result.get("ulan"),
+        tgn_item_id=result.get("tgn"),
+        title=result["title"],
+        score=result.get("score", 0.0),
     )
 
 
@@ -91,5 +97,5 @@ def _get_matcher() -> RuleBasedMatcher:
     global _matcher
     with _lock:
         if _matcher is None:
-            _matcher = RuleBasedMatcher(_target_file())
+            _matcher = RuleBasedMatcher()
         return _matcher

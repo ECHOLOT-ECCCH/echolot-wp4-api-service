@@ -12,6 +12,79 @@
                 "birth_year": "1928"
             },
             "context": "Inside the white cube  : the ideology of the gallery space  / Brian O'Doherty ; introduction by Thomas McEvilley Liburua Berkeley  ; Los Angeles ; London : University of California Press, 1999 Liburuan: When these essays first appeared in Artforum in 1976, their impact was immediate. They were discussed, annotated, cited, collected, and translated - the three issues of Artforum in which they appeared have become nearly impossible to obtain. Having Brian O'Doherty's provocative essays available again is a signal event for the art world. This edition also includes \"The Gallery as a Gesture,\" a critically important piece published ten years after the others. "
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q25395",
+            "name": "Tyler Weaver",
+            "entity_type": "person",
+            "identifiers": {
+            "wikidata": "http://www.wikidata.org/entity/Q100394759"
+            },
+            "information": {
+            "birth_year": "1974"
+            },
+            "context": "Comics for film, games and animation : using comics to construct your transmedia storyworld / Tyler Weaver Liburua Burlington : Focal, 2013 Liburuan: Writers, directors, and producers -reach a wider audience by embracing comics to supplement your own ideas, and offer more options for audience engagement. Comics are a key element in today's convergence culture. From their use in video games, like Batman: Arkham City and the Halo series to their use in films like Star Trek and The Incredibles, comics have proven an invaluable method for creators to expand their storyworld and provide audiences with irresistible gateways into the story. Tyler Weaver teaches you how to integrate comic storytelling into your own transmedia work by exploring their past, present, and future. He discusses the creation of the unique mythologies in comic stories and digs into the details of comic construction, from pacing to scripting to collaboration. * Chapters on convergence and mythology building: Comics ha"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q24090",
+            "name": "Scott Christianson",
+            "entity_type": "person",
+            "identifiers": {
+            "wikidata": "http://www.wikidata.org/entity/Q59533636",
+            "VIAF": "http://viaf.org/viaf/94829475"
+            },
+            "information": {
+            "death_year": "2017",
+            "birth_year": "1947"
+            },
+            "context": "100 diagrams that changed the world : from the Earliest cave paintings to the innovation of the iPod / Scott Christianson Liburua New York : Plume, copyright 2012 Liburuan: A collection of the most important ideas, theories, and concepts of all time. 100 diagrams that changed the world is a fascinating collection of the most significant plans, sketches, drawings, and illustrations that have influenced and shaped the way we think. From primitive cave paintings to the complicated DNA helix drawn by Crick and Watson, they chart dramatic breakthroughs in our understanding of the world and its history. Arranged chronologically, each diagram is accompanied by informative text that makes even the most scientific breakthroughs accesible to all. Beautifully illustrated in four-color, this book will not only inform but also entertain as it demonstrates how the power of a single drawing can enhance, change, or even revolutionize our understanding of the world. With its iconic images and powerful"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q123456789",
+            "name": "Albert Einstein",
+            "entity_type": "person",
+            "information": {
+                "birth_year": "1879",
+                "death_year": "1955"
+            },
+            "context": "Theoretical physicist"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q1234",
+            "name": "Helsinki",
+            "entity_type": "place",
+            "context": "Capital of Finland"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q123456",
+            "name": "United Nations",
+            "entity_type": "organization"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q9876543210",
+            "name": "League of Nations",
+            "entity_type": "organization"
+        },
+        {
+            "uri": "https://ehkultura.wikibase.cloud/entity/Q88184",
+            "name": "Obdulio L\u00f3pez de Uralde",
+            "entity_type": "person",
+            "identifiers": {
+            "wikidata": "http://www.wikidata.org/entity/Q114567352"
+            },
+            "information": {
+            "birth_year": "1896",
+            "death_year": "1957",
+            "first_name": "Obdulio",
+            "last_name": "L\u00f3pez de Uralde",
+            "publication": [
+                "Primeras aleluyas publicadas en \"Celed\u00f3n\": agosto de 1923, !hace 47 a\u00f1os__!",
+                "IV Congreso de Estudios Vascos: 25 de julio a 1 de agosto de MCMXXVI, Vitoria, Vitoria: Ayuntamiento Eusko Ikaskuntza, 1926 (Lit. Fournier)",
+                "Euskal dantzariak: erakusketa = Bailarines vascos : exposici\u00f3n, Vitoria-Gasteiz: Arabako Arte Ederren Museoa = Museo de Bellas Artes de \u00c1lava, 2015",
+                "Vitoria: agosto 1948 : fiestas en honor de la patrona de la ciudad la Virgen Blanca, Vitoria : Fournier, 1948",
+                "Vitoria: agosto 1949 : grandes fiestas en honor de Ntra. Excelsa patrona la Virgen Blanca, San Sebasti\u00e1n : I.G. Valverde, 1949"
+            ]
+            }
         }
     ]
 }
