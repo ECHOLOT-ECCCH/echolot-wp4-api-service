@@ -17,7 +17,7 @@ cp .env.example .env  # configure the algorithms you want to use, see below
 | --- | --- | --- | --- |
 | `wikifier` (default) | Annotates the entity's JSON with [Wikifier](https://wikifier.org) and keeps the annotations that cover the name. Returns Wikipedia URLs. | A Wikifier key: the caller's (`X-Wikifier-Key`) or the server's `WIKIFIER_API_KEY` | Wikifier's link confidence |
 | `llm_based` | From `draft/llm_based`: searches Wikidata for the name, describes the top 5 hits, and asks a language model (Latxa) which one, if any, is the same person. With a HiTZ key, HiTZ's hosted service runs this; otherwise the draft runs here against an OpenAI-compatible chat model. | A HiTZ key: the caller's (`X-Hitz-Key`) or the server's `HITZ_API_KEY` (and optionally `HITZ_API_URL`); or, without either, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_MAX_TOKENS`, `OPENAI_TEMPERATURE`, `OPENAI_TOP_P`, `OPENAI_STREAM` (all required) | Always `1.0`: the model picks one candidate or none |
-| `rule_based` | From `draft/rule_based`: matches people against a local TSV dump of Wikidata or Getty ULAN using Soundex blocking, biographical rules and Jaro-Winkler name similarity. | `RULE_BASED_TARGET_FILE`, the path to the TSV | The draft's normalised score, 0.9–1 |
+| `rule_based` | Queries external reconciliation services asynchronously, filters candidates by normalized score, and enriches Wikidata matches with dates and external identifiers. | Network access to the configured services; see the integration note below. | Service score normalized for comparison; default minimum threshold: `0.9`. |
 
 ### The caller's own keys
 
@@ -38,17 +38,21 @@ is a `400` too when the caller sent it, and a `503` when it is the server's. Key
 logged or repeated in a reply. `rule_based` and `/wikidata/statements` need none. Only this
 API (`standalone_api.py`) takes keys from a request; the Prefect API below uses the server's.
 
-Each algorithm returns the same result shape. `llm_based` and `rule_based` return Wikidata entity URLs (`http://www.wikidata.org/entity/Q…`). A `rule_based` match against a ULAN row with no Wikidata link returns the ULAN URL and `"wikidata_item_id": null`.
+Each algorithm returns the same result shape. `llm_based` returns Wikidata entity URLs (`http://www.wikidata.org/entity/Q…`). The new `rule_based` matcher can return matches from Wikidata and other services, with their respective URLs.
 
-The draft implementations are included in [reconciliation/algorithms/llm_based/](reconciliation/algorithms/llm_based/) and [reconciliation/algorithms/rule_based/](reconciliation/algorithms/rule_based/) as copies of the draft files. `ruleBasedMatcher.py` is unchanged. In llm_based, the only change is that the files import each other with relative imports (`from .config import ...`), which they need to work inside a package. Each package's `__init__.py` is an adapter that converts between this API's entities and results and the drafts' formats. To update from a newer draft, copy the files again and re-apply those three import edits.
+The draft implementations are included in [reconciliation/algorithms/llm_based/](reconciliation/algorithms/llm_based/) and [reconciliation/algorithms/rule_based/](reconciliation/algorithms/rule_based/). In llm_based, the only change is that the files import each other with relative imports (`from .config import ...`), which they need to work inside a package. Each package's `__init__.py` is an adapter that converts between this API's entities and results and the drafts' formats. To update llm_based from a newer draft, copy the files again and re-apply those three import edits.
+
+**Rule-based integration:** The matcher uses remote reconciliation services rather than a local datasheet. Its `match_file` method returns a mapping from entity URI to matches and does not return the collected service errors. The API adapter and deployment configuration must be updated and verified for this input and output format before assuming the API uses the new matcher.
 
 Notes:
-- `rule_based` passes each entity through the draft's own Echolot JSON reader (`RuleBasedMatcher.match_file`). That reader matches only `entity_type: "person"` and uses the name, `information.gender` and `identifiers.wikidata`; other `information` fields, such as `birth_year`, are not used.
-- `rule_based` indexes the datasheet in memory on first use in each process, and later requests reuse the index. `draft/rule_based/datasheets/ulan.tsv` (291k people) takes about 4 s and 0.2 GB. The full Wikidata dump (`wikidata.tsv.zip`, 5.9M people; unzip it first) takes about 80 s and 3.8 GB. Under Prefect, every job is a new process, so the index is rebuilt once per job.
+- `rule_based` matcher accepts entities with a `uri` and `name`. `entity_type` defaults to `person`. Queries are filtered by entity type; the current implementation defines mappings for people, places and organizations.
+- Person queries can include biographical properties. Wikidata queries use supplied birth year, death year, first name, last name and nationality; FactGrid queries use birth and death years. Titles are stripped from person names by default.
+- The matcher defines endpoints for Wikidata, FactGrid, GND, ORCID and VIAF. Check the enabled service list in the installed version before assuming every endpoint is queried. The current implementation does not query GeoNames or Getty. The result scoring of Getty used relative values of probability instead of a stable range of `0.0...1.0` like the Wikidata reconciliation service.
+- Results are filtered at the configured threshold (default `0.9`) and sorted by score. Wikidata matches are extended with available birth and death years and external identifiers for entries in Getty ULAN, VIAF, GeoNames etc., then redundant matches are removed where possible. Matches can have a non-Wikidata source and URL.
+- The matcher itself requires no local TSV or external-service API key. It uses a 45-second request timeout, two retries, and a limit of five results per service and entity by default. Its CLI also provides options to change these settings, disable title stripping, or disable TLS verification.
 - `llm_based` with a HiTZ key sends each entity to HiTZ's service (`POST https://zerbitzuak.hitz.eus/api/reconciliation`, header `apikey`; get a key at https://zerbitzuak.hitz.eus/tresnak, Profile, Generate new API Key). It takes 6 to 12 s per entity, and well under a second for a name with no candidates. The entity's `information` is sent as one text (`gender: male; publication: A, B`, at most five publications), with `name` and `context`. A key HiTZ refuses answers `400` (the caller's) or `503` (the server's), not `502`, so callers do not retry it. HiTZ's `vector` option is left off: on 2026-11-12 it missed a match the default found.
 - `wikifier` sends the key to wikifier.org over https. Wikifier answers a key it does not know with HTTP 200 and a status instead of annotations; that is reported as a refused key, not as "no match".
 - `llm_based` without a HiTZ key (the draft here) makes six Wikidata requests and one model call per entity. Prompts are the same as the draft's batch driver (`obtain_ids_from_wikidata`) produces, but the driver's 6 s pause between entities is not applied. The Prefect flow processes entities concurrently, so large batches can hit Wikidata rate limits, and failed lookups yield no match rather than an error.
-- **Known issue (draft dependency):** `rule_based` uses `fuzzy` 1.2.2 for Soundex. On Python 3 that package reads its code table from freed memory, so blocking keys vary between processes. The same query on the same datasheet can match in one run and not in the next. This comes from the draft as it is and needs fixing there.
 
 ## Running
 
@@ -187,7 +191,7 @@ The Docker image runs a separate synchronous API on port 5000. It accepts one en
 cp .env.example .env
 ```
 
-The rule-based datasheets are not part of the image. For `rule_based`, the datasheet must be visible inside the container. Uncomment the `volumes` entry in `docker-compose.yml` and set `RULE_BASED_TARGET_FILE=/data/ulan.tsv` (or `/data/wikidata.tsv` after unzipping it, which needs about 4 GB of memory) in `.env`.
+The updated rule-based matcher uses remote reconciliation services and does not require a local datasheet. Verify that the API adapter and Docker configuration have been updated for it. If the deployment still uses the older datasheet-based implementation, mount the datasheet inside the container and set `RULE_BASED_TARGET_FILE` accordingly.
 
 2. Generate the API key stored in `.env`:
 
@@ -227,7 +231,7 @@ curl --fail-with-body --silent --show-error \
   --data @examples/single_entity.json
 ```
 
-`algorithm` works as in the Prefect API and defaults to `wikifier`. The response is `{"uri": ..., "algorithm": ..., "matches": [...]}`. Errors: `400` when the algorithm needs a key that neither the request nor the server has, or the service refused the key the request sent; `503` when the chosen algorithm is not configured on the server; `502` when Wikifier or the LLM endpoint fails; `422` for an unknown algorithm. The first `rule_based` request in a fresh container waits while the datasheet is indexed.
+`algorithm` works as in the Prefect API and defaults to `wikifier`. The response is `{"uri": ..., "algorithm": ..., "matches": [...]}`. Errors: `400` when the algorithm needs a key that neither the request nor the server has, or the service refused the key the request sent; `503` when the chosen algorithm is not configured on the server; `502` when Wikifier or the LLM endpoint fails; `422` for an unknown algorithm. The older datasheet-based `rule_based` implementation indexes its datasheet on first use; the new remote matcher does not.
 
 To run the image without Compose:
 

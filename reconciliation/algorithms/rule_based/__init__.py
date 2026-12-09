@@ -61,18 +61,16 @@ def reconcile(entity: Entity, keys: Keys = NO_KEYS) -> ReconciliationResult:
 
 
 def _to_match(result: dict) -> ReconciliationMatch | None:
-    """Convert one PersonRecord.to_result_json() dict. Its QUID is the row's Wikidata
-    QID when it has one, otherwise its numeric ULAN id."""
+    """Convert one PersonRecord.to_result_json() dict. Its QUID is the row's identifier in linked database."""
     quid = result.get("url")
     if not quid:
-        return None  # the datasheet row has neither a Wikidata nor a ULAN id
-    is_qid = re.fullmatch(r"Q\d+", quid) is not None
+        return None
     return ReconciliationMatch(
         url=quid,
         wikidata_item_id=re.sub(r"^.+/([^/]+)$", r"\1", quid) if result.get("source") == "wikidata" else None,
         ulan_id=result.get("ulan"),
         viaf_item_id=quid if result.get("source") == "viaf" else result.get("viaf"),
-        orcid_item_id=quid if result.get("source") == "orcid" else result.get("orcid"),
+        orcid_item_id=re.sub(r"^.+/([^/]+)$", r"\1", quid) if result.get("source") == "orcid" else result.get("orcid"),
         factgrid_item_id=quid if result.get("source") == "factgrid" else result.get("factgrid"),
         geonames_item_id=result.get("geonames"),
         gnd_item_id=result.get("ulan"),
